@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus and Tab Detection</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.5;
+      color: #222;
+    }
+    .stats {
+      margin: 20px 0;
+      padding: 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+    .stats p {
+      margin: 8px 0;
+      font-size: 1.05rem;
+    }
+    .controls {
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 6px;
+      font-family: monospace;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Website Activity Monitor</h1>
+
+  <div class="stats">
+    <p><strong>Status:</strong> <span id="status">Website Active</span></p>
+    <p><strong>Tab Switches:</strong> <span id="tabSwitches">0</span></p>
+    <p><strong>Focus Losses:</strong> <span id="focusLosses">0</span></p>
+  </div>
+
+  <div class="controls">
+    <button id="clearBtn" type="button">Clear Log</button>
+  </div>
+
+  <h2>Activity Log</h2>
+  <ul id="logList"></ul>
+
+  <script>
+    let tabSwitches = 0;
+    let focusLosses = 0;
+
+    const statusEl = document.getElementById('status');
+    const tabSwitchesEl = document.getElementById('tabSwitches');
+    const focusLossesEl = document.getElementById('focusLosses');
+    const logListEl = document.getElementById('logList');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function addLog(message) {
+      const time = new Date().toLocaleTimeString();
+      const li = document.createElement('li');
+      li.textContent = `${time} - ${message}`;
+      logListEl.prepend(li);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        tabSwitches += 1;
+        tabSwitchesEl.textContent = tabSwitches;
+        statusEl.textContent = 'Tab Hidden';
+        addLog('Tab switched away / hidden');
+      } else {
+        statusEl.textContent = 'Website Active';
+        addLog('Tab visible again');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      focusLosses += 1;
+      focusLossesEl.textContent = focusLosses;
+      addLog('Browser window lost focus');
+    });
+
+    window.addEventListener('focus', () => {
+      addLog('Browser window regained focus');
+    });
+
+    clearBtn.addEventListener('click', () => {
+      tabSwitches = 0;
+      focusLosses = 0;
+      tabSwitchesEl.textContent = '0';
+      focusLossesEl.textContent = '0';
+      statusEl.textContent = 'Website Active';
+      logListEl.innerHTML = '';
+      addLog('Counters and log reset');
+    });
+
+    addLog('Monitor initialized');
+  </script>
+</body>
+</html>

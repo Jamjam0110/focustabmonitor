@@ -48,7 +48,6 @@
     <p><strong>Status:</strong> <span id="status">Website Active</span></p>
     <p><strong>Tab Switches:</strong> <span id="tabSwitches">0</span></p>
     <p><strong>Focus Losses:</strong> <span id="focusLosses">0</span></p>
-    <p><strong>Heartbeat Gaps (&gt;3.5s):</strong> <span id="heartbeatGaps">0</span></p>
   </div>
 
   <div class="controls">
@@ -59,18 +58,12 @@
   <ul id="logList"></ul>
 
   <script>
-    const INTERVAL_MS = 2000;
-    const GAP_THRESHOLD_MS = 3500;
-
     let tabSwitches = 0;
     let focusLosses = 0;
-    let heartbeatGaps = 0;
-    let lastTick = Date.now();
 
     const statusEl = document.getElementById('status');
     const tabSwitchesEl = document.getElementById('tabSwitches');
     const focusLossesEl = document.getElementById('focusLosses');
-    const heartbeatGapsEl = document.getElementById('heartbeatGaps');
     const logListEl = document.getElementById('logList');
     const clearBtn = document.getElementById('clearBtn');
 
@@ -103,26 +96,11 @@
       addLog('Browser window regained focus');
     });
 
-    setInterval(() => {
-      const now = Date.now();
-      const deltaMs = now - lastTick;
-      lastTick = now;
-
-      if (deltaMs > GAP_THRESHOLD_MS) {
-        heartbeatGaps += 1;
-        heartbeatGapsEl.textContent = heartbeatGaps;
-        addLog(`Heartbeat delay detected: ${deltaMs}ms (expected ~${INTERVAL_MS}ms)`);
-      }
-    }, INTERVAL_MS);
-
     clearBtn.addEventListener('click', () => {
       tabSwitches = 0;
       focusLosses = 0;
-      heartbeatGaps = 0;
-      lastTick = Date.now();
       tabSwitchesEl.textContent = '0';
       focusLossesEl.textContent = '0';
-      heartbeatGapsEl.textContent = '0';
       statusEl.textContent = 'Website Active';
       logListEl.innerHTML = '';
       addLog('Counters and log reset');
@@ -132,3 +110,4 @@
   </script>
 </body>
 </html>
+
